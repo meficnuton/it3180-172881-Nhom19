@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Sửa phân quyền tài khoản - BlueMoon</title>
+    <link rel="stylesheet" th:href="@{/style.css}"/>
+    <link rel="stylesheet" th:href="@{/module.css}"/>
+</head>
+<body>
+<div th:replace="~{people/navbar :: bar}"></div>
+<main class="bm-page bm-narrow">
+    <h1>Sửa phân quyền tài khoản</h1>
+    <p class="bm-alert error" th:if="${error}" th:text="${error}"></p>
+
+    <dl class="bm-facts">
+        <div><dt>Tên đăng nhập</dt><dd th:text="${target.username}"></dd></div>
+        <div><dt>Họ và tên</dt><dd th:text="${target.fullName}"></dd></div>
+        <div><dt>Trạng thái</dt><dd th:text="${target.stateLabel}"></dd></div>
+    </dl>
+
+    <form method="post" th:action="@{'/accounts/' + ${target.id} + '/role'}" class="bm-form">
+        <label>Vai trò <span class="req">*</span>
+            <select name="role" id="role" required onchange="document.getElementById('leader-box').style.display = (this.value === 'LEADER') ? 'block' : 'none';">
+                <option value="ADMIN" th:selected="${target.role == 'ADMIN'}">Quản trị viên BQL</option>
+                <option value="CASHIER" th:selected="${target.role == 'CASHIER'}">Thủ quỹ</option>
+                <option value="LEADER" th:selected="${target.role == 'LEADER'}">Tổ trưởng dân phố</option>
+            </select>
+            <small class="hint">Thay đổi có hiệu lực từ lần đăng nhập tiếp theo của tài khoản này.</small>
+        </label>
+        <label id="leader-box" th:style="${target.role == 'LEADER'} ? 'display:block' : 'display:none'">
+            Tổ dân phố phụ trách (bắt buộc với Tổ trưởng)
+            <input type="text" name="area" list="area-list" maxlength="80" th:value="${target.area}"/>
+            <datalist id="area-list">
+                <option th:each="a : ${areas}" th:value="${a}"></option>
+            </datalist>
+        </label>
+        <div class="bm-form-actions">
+            <button type="submit" class="bm-btn">Lưu phân quyền</button>
+            <a class="bm-btn bm-btn-quiet" th:href="@{/accounts}">Hủy</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>
