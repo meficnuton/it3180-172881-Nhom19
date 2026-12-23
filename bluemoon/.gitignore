@@ -1,0 +1,25 @@
+# Build & runtime outputs
+target/
+logs/
+*.log
+*.partial
+*.bak
+
+# Environment & secrets
+.env
+.env.*
+
+# Test artifacts & Python caches
+ket-qua-http.json
+ket-qua-ho.json
+verify-*.log
+__pycache__/
+*.pyc
+.venv/
+
+# IDE & OS metadata
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
