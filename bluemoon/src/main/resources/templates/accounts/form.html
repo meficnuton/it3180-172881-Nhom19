@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Cấp tài khoản nhân sự - BlueMoon</title>
+    <link rel="stylesheet" th:href="@{/style.css}"/>
+    <link rel="stylesheet" th:href="@{/module.css}"/>
+</head>
+<body>
+<div th:replace="~{people/navbar :: bar}"></div>
+<main class="bm-page bm-narrow">
+    <h1>Cấp tài khoản nhân sự</h1>
+    <p class="bm-alert error" th:if="${errors != null}">Vui lòng sửa các trường được đánh dấu bên dưới.</p>
+
+    <form method="post" th:action="@{/accounts}" class="bm-form">
+        <label>Tên đăng nhập <span class="req">*</span>
+            <input type="text" name="username" maxlength="30" required th:value="${formUsername}"
+                   placeholder="thukuy_lan"/>
+            <small class="hint">4-30 ký tự chữ, số hoặc gạch dưới, không có khoảng trắng.</small>
+            <small class="err" th:if="${errors != null and errors['username'] != null}" th:text="${errors['username']}"></small>
+        </label>
+        <label>Họ và tên <span class="req">*</span>
+            <input type="text" name="fullName" maxlength="120" required th:value="${formFullName}"/>
+            <small class="err" th:if="${errors != null and errors['fullName'] != null}" th:text="${errors['fullName']}"></small>
+        </label>
+        <label>Vai trò <span class="req">*</span>
+            <select name="role" id="role" required onchange="document.getElementById('leader-box').style.display = (this.value === 'LEADER') ? 'block' : 'none';">
+                <option value="ADMIN" th:selected="${formRole == 'ADMIN'}">Quản trị viên BQL</option>
+                <option value="CASHIER" th:selected="${formRole == 'CASHIER'}">Thủ quỹ</option>
+                <option value="LEADER" th:selected="${formRole == 'LEADER'}">Tổ trưởng dân phố</option>
+            </select>
+            <small class="err" th:if="${errors != null and errors['role'] != null}" th:text="${errors['role']}"></small>
+        </label>
+        <label id="leader-box" th:style="${formRole == 'LEADER'} ? 'display:block' : 'display:none'">
+            Tổ dân phố phụ trách (bắt buộc với Tổ trưởng)
+            <input type="text" name="area" list="area-list" maxlength="80" th:value="${formArea}"/>
+            <datalist id="area-list">
+                <option th:each="a : ${areas}" th:value="${a}"></option>
+            </datalist>
+        </label>
+        <label>Mật khẩu khởi tạo <span class="req">*</span>
+            <input type="password" name="password" minlength="8" maxlength="64" required autocomplete="new-password"/>
+            <small class="hint">Từ 8 đến 64 ký tự. Hệ thống chỉ lưu chuỗi băm, không hiển thị lại mật khẩu.</small>
+            <small class="err" th:if="${errors != null and errors['password'] != null}" th:text="${errors['password']}"></small>
+        </label>
+        <div class="bm-form-actions">
+            <button type="submit" class="bm-btn">Lưu</button>
+            <a class="bm-btn bm-btn-quiet" th:href="@{/accounts}">Hủy</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

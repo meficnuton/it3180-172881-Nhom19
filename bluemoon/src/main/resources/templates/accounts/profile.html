@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Thông tin cá nhân - BlueMoon</title>
+    <link rel="stylesheet" th:href="@{/style.css}"/>
+    <link rel="stylesheet" th:href="@{/module.css}"/>
+</head>
+<body>
+<div th:replace="~{people/navbar :: bar}"></div>
+<main class="bm-page bm-narrow">
+    <h1>Thông tin cá nhân &amp; đổi mật khẩu</h1>
+
+    <p class="bm-alert ok" th:if="${ok}" th:text="${ok}"></p>
+    <p class="bm-alert error" th:if="${error}" th:text="${error}"></p>
+
+    <dl class="bm-facts">
+        <div><dt>Tên đăng nhập</dt><dd th:text="${account.username}"></dd></div>
+        <div><dt>Vai trò</dt><dd th:text="${account.roleLabel}"></dd></div>
+        <div><dt>Tổ phụ trách</dt><dd th:text="${account.area} ?: '—'"></dd></div>
+        <div><dt>Trạng thái</dt><dd th:text="${account.stateLabel}"></dd></div>
+    </dl>
+
+    <section class="bm-card">
+        <h2>Thông tin cá nhân</h2>
+        <form method="post" th:action="@{/profile}" class="bm-form">
+            <label>Họ và tên <span class="req">*</span>
+                <input type="text" name="fullName" maxlength="120" required th:value="${account.fullName}"/>
+            </label>
+            <div class="bm-form-actions"><button type="submit" class="bm-btn">Lưu thay đổi</button></div>
+        </form>
+    </section>
+
+    <section class="bm-card">
+        <h2>Đổi mật khẩu</h2>
+        <form method="post" th:action="@{/profile/password}" class="bm-form">
+            <label>Mật khẩu hiện tại <span class="req">*</span>
+                <input type="password" name="currentPassword" autocomplete="current-password" required/>
+            </label>
+            <label>Mật khẩu mới <span class="req">*</span>
+                <input type="password" name="newPassword" autocomplete="new-password" minlength="8" maxlength="64" required/>
+                <small class="hint">Ít nhất 8 ký tự, gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt.</small>
+            </label>
+            <label>Xác nhận mật khẩu mới <span class="req">*</span>
+                <input type="password" name="confirmPassword" autocomplete="new-password" required/>
+            </label>
+            <div class="bm-form-actions"><button type="submit" class="bm-btn">Cập nhật mật khẩu</button></div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

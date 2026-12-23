@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Quản trị tài khoản nhân sự - BlueMoon</title>
+    <link rel="stylesheet" th:href="@{/style.css}"/>
+    <link rel="stylesheet" th:href="@{/module.css}"/>
+</head>
+<body>
+<div th:replace="~{people/navbar :: bar}"></div>
+<main class="bm-page">
+    <div class="bm-head">
+        <h1>Quản trị tài khoản nhân sự</h1>
+        <div class="bm-actions">
+            <a class="bm-btn" th:href="@{/accounts/new}">Thêm tài khoản mới</a>
+        </div>
+    </div>
+
+    <p class="bm-alert ok" th:if="${ok}" th:text="${ok}"></p>
+    <p class="bm-alert error" th:if="${error}" th:text="${error}"></p>
+
+    <form class="bm-filter" method="get" th:action="@{/accounts}">
+        <select name="role">
+            <option value="">Tất cả vai trò</option>
+            <option th:each="r : ${roles}" th:value="${r}" th:selected="${r == role}"
+                    th:text="${r == 'ADMIN'} ? 'Quản trị viên BQL' : (${r == 'CASHIER'} ? 'Thủ quỹ' : 'Tổ trưởng dân phố')"></option>
+        </select>
+        <select name="state">
+            <option value="">Mọi trạng thái</option>
+            <option value="active" th:selected="${state == 'active'}">Đang hoạt động</option>
+            <option value="locked" th:selected="${state == 'locked'}">Đã khóa</option>
+        </select>
+        <button type="submit" class="bm-btn">Lọc</button>
+    </form>
+
+    <table class="bm-table">
+        <thead>
+        <tr>
+            <th class="num">STT</th>
+            <th>Tên đăng nhập</th>
+            <th>Họ và tên</th>
+            <th>Vai trò &amp; phạm vi</th>
+            <th>Trạng thái</th>
+            <th>Thao tác</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="a, st : ${rows}">
+            <td class="num" th:text="${st.count}">1</td>
+            <td th:text="${a.username}">thukuy_lan</td>
+            <td th:text="${a.fullName}">Nguyễn Thị Lan</td>
+            <td th:text="${a.scopeLabel}">Tổ trưởng dân phố (Tổ 1)</td>
+            <td>
+                <span class="bm-badge" th:classappend="${a.enabled} ? 'ok' : 'off'" th:text="${a.stateLabel}"></span>
+            </td>
+            <td class="bm-actions-cell">
+                <a class="bm-link" th:href="@{'/accounts/' + ${a.id} + '/edit'}">Sửa phân quyền</a>
+                <form th:if="${a.username != me.username}"
+                      th:action="@{'/accounts/' + ${a.id} + '/toggle'}" method="post" class="bm-inline"
+                      onsubmit="return confirm('Thay đổi trạng thái hoạt động của tài khoản này?');">
+                    <button type="submit" class="bm-link" th:text="${a.enabled} ? 'Khóa' : 'Mở khóa'">Khóa</button>
+                </form>
+                <span class="bm-muted" th:if="${a.username == me.username}">(tài khoản hiện tại)</span>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(rows)}">
+            <td colspan="6" class="bm-empty">Chưa có tài khoản nào phù hợp bộ lọc.</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
