@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head><meta charset="UTF-8"/></head>
+<body>
+<!-- Thanh điều hướng và khối thông báo dùng chung cho module hộ/nhân khẩu và tài khoản.
+     Chỉ hiển thị mục theo vai trò; quyền thật vẫn kiểm tra ở máy chủ. -->
+<header class="bm-bar" th:fragment="bar">
+    <div class="bm-bar-inner">
+        <a class="bm-brand" href="/home" th:href="@{/home}">BlueMoon</a>
+        <nav class="bm-nav">
+            <a th:href="@{/households}">Hộ gia đình</a>
+            <a th:href="@{/residents}">Tra cứu nhân khẩu</a>
+            <a th:href="@{/changes}">Biến động cư trú</a>
+            <a th:if="${me != null and me.admin}" th:href="@{/accounts}">Tài khoản nhân sự</a>
+        </nav>
+        <div class="bm-user" th:if="${me != null}">
+            <span th:text="${me.fullName} + ' (' + ${me.roleLabel} + ')'">Nguyễn Thị Lan (Thủ quỹ)</span>
+            <a th:href="@{/profile}">Hồ sơ</a>
+            <form th:action="@{/logout}" method="post" class="bm-inline">
+                <button type="submit" class="bm-link">Đăng xuất</button>
+            </form>
+        </div>
+    </div>
+</header>
+</body>
+</html>
