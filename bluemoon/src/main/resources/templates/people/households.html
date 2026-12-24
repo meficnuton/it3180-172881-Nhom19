@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Quản lý hộ gia đình - BlueMoon</title>
+    <link rel="stylesheet" th:href="@{/style.css}"/>
+    <link rel="stylesheet" th:href="@{/module.css}"/>
+</head>
+<body>
+<div th:replace="~{people/navbar :: bar}"></div>
+<main class="bm-page">
+    <div class="bm-head">
+        <h1>Quản lý hộ gia đình</h1>
+        <div class="bm-actions" th:if="${me.admin}">
+            <a class="bm-btn" th:href="@{/households/new}">Thêm hộ mới</a>
+            <a class="bm-btn bm-btn-quiet" th:href="@{/households/import}">Nhập từ Excel</a>
+        </div>
+    </div>
+
+    <p class="bm-alert ok" th:if="${ok}" th:text="${ok}">Đã lưu.</p>
+    <p class="bm-alert error" th:if="${error}" th:text="${error}">Lỗi.</p>
+    <p class="bm-alert warn" th:if="${warn}" th:text="${warn}">Cảnh báo.</p>
+
+    <p class="bm-hint" th:if="${me.leader}">
+        Bạn đang xem ở chế độ chỉ đọc, dữ liệu giới hạn trong <strong th:text="${me.area}">Tổ 1</strong>.
+    </p>
+
+    <form class="bm-filter" method="get" th:action="@{/households}">
+        <input type="search" name="q" th:value="${q}" placeholder="Mã hộ, số căn hộ, chủ hộ hoặc SĐT"/>
+        <select name="floor">
+            <option value="">Tất cả tầng</option>
+            <option th:each="f : ${floors}" th:value="${f}" th:text="'Tầng ' + ${f}"
+                    th:selected="${floor != null and floor == f}">Tầng 12</option>
+        </select>
+        <select name="area" th:if="${!me.leader}">
+            <option value="">Tất cả tổ dân phố</option>
+            <option th:each="a : ${areas}" th:value="${a}" th:text="${a}" th:selected="${a == area}">Tổ 1</option>
+        </select>
+        <select name="state">
+            <option value="">Mọi trạng thái</option>
+            <option value="active" th:selected="${state == 'active'}">Đang cư trú</option>
+            <option value="left" th:selected="${state == 'left'}">Đã chuyển đi</option>
+        </select>
+        <button type="submit" class="bm-btn">Lọc</button>
+        <a class="bm-btn bm-btn-quiet" th:href="@{/households}">Xóa lọc</a>
+    </form>
+
+    <table class="bm-table">
+        <thead>
+        <tr>
+            <th>Mã hộ</th>
+            <th>Số căn hộ</th>
+            <th>Tầng</th>
+            <th class="num">Diện tích</th>
+            <th>Chủ hộ &amp; SĐT</th>
+            <th>Tổ dân phố</th>
+            <th class="num">NK đang ở</th>
+            <th>Trạng thái</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="h : ${rows}">
+            <td><a th:href="@{'/households/' + ${h.id}}" th:text="${h.code}">HK-A1205</a></td>
+            <td th:text="${h.apartment}">P1205</td>
+            <td class="num" th:text="${h.floorNo} ?: ''">12</td>
+            <td class="num" th:text="${#numbers.formatDecimal(h.areaSqm, 1, 2, 'POINT')} + ' m²'">75,50 m²</td>
+            <td>
+                <span th:text="${h.ownerName}">Phạm Tuấn Hiếu</span>
+                <span class="bm-muted" th:if="${h.phone}" th:text="' – ' + ${h.phone}"> – 0987654321</span>
+            </td>
+            <td th:text="${h.area}">Tổ 2</td>
+            <td class="num" th:text="${h.stayingCount}">4</td>
+            <td>
+                <span class="bm-badge" th:classappend="${h.active} ? 'ok' : 'off'" th:text="${h.stateLabel}">Đang cư trú</span>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(rows)}">
+            <td colspan="8" class="bm-empty">Không tìm thấy hộ gia đình nào thỏa mãn tiêu chí tìm kiếm.</td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="bm-muted" th:text="'Tổng: ' + ${#lists.size(rows)} + ' hộ'">Tổng: 2 hộ</p>
+</main>
+</body>
+</html>

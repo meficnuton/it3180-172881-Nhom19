@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="'Hộ ' + ${household.code} + ' - BlueMoon'"></title>
+    <link rel="stylesheet" th:href="@{/style.css}"/>
+    <link rel="stylesheet" th:href="@{/module.css}"/>
+</head>
+<body>
+<div th:replace="~{people/navbar :: bar}"></div>
+<main class="bm-page">
+    <p><a th:href="@{/households}">← Danh sách hộ gia đình</a></p>
+
+    <p class="bm-alert ok" th:if="${ok}" th:text="${ok}">Đã lưu.</p>
+    <p class="bm-alert error" th:if="${error}" th:text="${error}">Lỗi.</p>
+    <p class="bm-alert warn" th:if="${warn}" th:text="${warn}">Cảnh báo.</p>
+
+    <div class="bm-head">
+        <h1>
+            Hộ <span th:text="${household.code}">HK-A1205</span>
+            <span class="bm-badge" th:classappend="${household.active} ? 'ok' : 'off'"
+                  th:text="${household.stateLabel}">Đang cư trú</span>
+        </h1>
+        <div class="bm-actions" th:if="${canEdit}">
+            <a class="bm-btn" th:href="@{'/households/' + ${household.id} + '/edit'}">Sửa hồ sơ</a>
+            <form th:action="@{'/households/' + ${household.id} + '/deactivate'}" method="post"
+                  th:if="${household.active}" class="bm-inline"
+                  onsubmit="return confirm('Chuyển hộ sang trạng thái Đã chuyển đi? Bản ghi và lịch sử biên lai vẫn được giữ.');">
+                <button type="submit" class="bm-btn bm-btn-danger">Hủy hộ (chuyển đi)</button>
+            </form>
+        </div>
+    </div>
+
+    <dl class="bm-facts">
+        <div><dt>Số căn hộ</dt><dd th:text="${household.apartment}">P1205</dd></div>
+        <div><dt>Tầng</dt><dd th:text="${household.floorNo} ?: '—'">12</dd></div>
+        <div><dt>Diện tích</dt><dd th:text="${fmt.area(household.areaSqm)} + ' m²'">75,50 m²</dd></div>
+        <div><dt>Chủ hộ</dt><dd th:text="${household.ownerName}">Phạm Tuấn Hiếu</dd></div>
+        <div><dt>Điện thoại</dt><dd th:text="${household.phone} ?: '—'">0987654321</dd></div>
+        <div><dt>Tổ dân phố</dt><dd th:text="${household.area}">Tổ 2</dd></div>
+        <div><dt>Nhân khẩu đang ở</dt><dd th:text="${staying}">4</dd></div>
+        <div><dt>Công nợ còn lại</dt><dd th:text="${fmt.money(outstanding)}">0 đ</dd></div>
+    </dl>
+
+    <h2>Danh sách nhân khẩu</h2>
+    <table class="bm-table">
+        <thead>
+        <tr>
+            <th>Họ và tên</th>
+            <th>Ngày sinh</th>
+            <th>Giới tính</th>
+            <th>CCCD</th>
+            <th>SĐT</th>
+            <th>Loại cư trú</th>
+            <th>Trạng thái</th>
+            <th th:if="${canEdit}">Thao tác</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="r : ${residents}">
+            <td th:text="${r.fullName}">Nguyễn Thị Kim Thoa</td>
+            <td th:text="${fmt.date(r.birthDate)}">20/08/1992</td>
+            <td th:text="${r.gender} ?: ''">Nữ</td>
+            <td th:text="${r.identityNo} ?: ''">001192012345</td>
+            <td th:text="${r.phone} ?: ''">0903112233</td>
+            <td th:text="${r.registrationType} ?: ''">Thường trú</td>
+            <td>
+                <span class="bm-badge" th:classappend="${r.status == 'Đang ở'} ? 'ok' : (${r.status == 'Tạm vắng'} ? 'warn' : 'off')"
+                      th:text="${r.status}">Đang ở</span>
+            </td>
+            <td th:if="${canEdit}">
+                <details class="bm-inline">
+                    <summary class="bm-link">Sửa</summary>
+                    <form method="post" class="bm-form"
+                          th:action="@{'/households/' + ${household.id} + '/residents/' + ${r.id}}">
+                        <label>Họ tên <input type="text" name="fullName" th:value="${r.fullName}" maxlength="120" required/></label>
+                        <label>Ngày sinh <input type="date" name="birthDate" th:value="${fmt.iso(r.birthDate)}" required/></label>
+                        <label>Giới tính
+                            <select name="gender" required>
+                                <option th:each="g : ${genders}" th:value="${g}" th:text="${g}"
+                                        th:selected="${g == r.gender}">Nam</option>
+                            </select>
+                        </label>
+                        <label>CCCD <input type="text" name="identityNo" th:value="${r.identityNo}" maxlength="12" inputmode="numeric"/></label>
+                        <label>SĐT <input type="text" name="phone" th:value="${r.phone}" maxlength="10" inputmode="numeric"/></label>
+                        <label>Trạng thái
+                            <select name="status">
+                                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                                        th:selected="${s == r.status}">Đang ở</option>
+                            </select>
+                        </label>
+                        <label>Loại cư trú
+                            <select name="registrationType">
+                                <option th:each="t : ${registrations}" th:value="${t}" th:text="${t}"
+                                        th:selected="${t == r.registrationType}">Thường trú</option>
+                            </select>
+                        </label>
+                        <div class="bm-form-actions"><button type="submit" class="bm-btn">Lưu sửa</button></div>
+                    </form>
+                </details>
+                <form th:action="@{'/households/' + ${household.id} + '/residents/' + ${r.id} + '/delete'}"
+                      method="post" class="bm-inline"
+                      onsubmit="return confirm('Xóa nhân khẩu này?');">
+                    <button type="submit" class="bm-link danger">Xóa</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(residents)}">
+            <td colspan="8" class="bm-empty">Hộ chưa có nhân khẩu nào.</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div class="bm-grid2" th:if="${canEdit}">
+        <section class="bm-card">
+            <h2>Thêm nhân khẩu</h2>
+            <form method="post" class="bm-form" th:action="@{'/households/' + ${household.id} + '/residents'}">
+                <label>Họ và tên <span class="req">*</span>
+                    <input type="text" name="fullName" maxlength="120" required/>
+                </label>
+                <label>Ngày sinh <span class="req">*</span>
+                    <input type="date" name="birthDate" required/>
+                </label>
+                <label>Giới tính <span class="req">*</span>
+                    <select name="gender" required>
+                        <option th:each="g : ${genders}" th:value="${g}" th:text="${g}">Nam</option>
+                    </select>
+                </label>
+                <label>Số CCCD (12 chữ số)
+                    <input type="text" name="identityNo" maxlength="12" inputmode="numeric"/>
+                </label>
+                <label>Số điện thoại
+                    <input type="text" name="phone" maxlength="10" inputmode="numeric"/>
+                </label>
+                <label>Trạng thái cư trú
+                    <select name="status">
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                                th:selected="${s == 'Đang ở'}">Đang ở</option>
+                    </select>
+                </label>
+                <label>Loại cư trú
+                    <select name="registrationType">
+                        <option th:each="t : ${registrations}" th:value="${t}" th:text="${t}"
+                                th:selected="${t == 'Thường trú'}">Thường trú</option>
+                    </select>
+                </label>
+                <div class="bm-form-actions"><button type="submit" class="bm-btn">Thêm nhân khẩu</button></div>
+            </form>
+        </section>
+
+        <section class="bm-card">
+            <h2>Ghi nhận biến động</h2>
+            <form method="post" class="bm-form" th:action="@{'/households/' + ${household.id} + '/changes'}">
+                <label>Nhân khẩu <span class="req">*</span>
+                    <select name="residentId" required>
+                        <option th:each="r : ${residents}" th:value="${r.id}"
+                                th:text="${r.fullName} + ' – ' + ${r.status}">Nguyễn Văn A – Đang ở</option>
+                    </select>
+                </label>
+                <label>Loại biến động <span class="req">*</span>
+                    <select name="changeType" required>
+                        <option th:each="t : ${changeTypes}" th:value="${t}" th:text="${t}">Tạm vắng</option>
+                    </select>
+                </label>
+                <label>Ngày phát sinh <span class="req">*</span>
+                    <input type="date" name="changedOn" required/>
+                    <span>Đến ngày (tạm trú / tạm vắng, nếu có)</span><input type="date" name="untilDate"/>
+                </label>
+                <label>Nơi đến / Ghi chú
+                    <textarea name="note" rows="3" maxlength="500"></textarea>
+                    <small class="hint">Tối đa 500 ký tự. Trạng thái cư trú của nhân khẩu được cập nhật ngay.</small>
+                </label>
+                <div class="bm-form-actions"><button type="submit" class="bm-btn">Lưu biến động</button></div>
+            </form>
+        </section>
+    </div>
+
+    <h2>Lịch sử biến động cư trú</h2>
+    <ol class="bm-timeline" th:if="${!#lists.isEmpty(changes)}">
+        <li th:each="c : ${changes}">
+            <div class="bm-timeline-dot"></div>
+            <div class="bm-timeline-body">
+                <div class="bm-timeline-head">
+                    <span class="bm-badge" th:text="${c.changeType}">Khai báo tạm vắng</span>
+                    <span class="bm-muted" th:text="${fmt.date(c.changedOn)}">01/11/2026</span>
+                </div>
+                <div>
+                    <strong th:text="${c.residentName}">Phạm Minh Khoa</strong>
+                    <span class="bm-muted" th:if="${c.identityNo}" th:text="' (' + ${c.identityNo} + ')'"></span>
+                </div>
+                <div th:if="${c.untilDate!=null}" th:text="|Đến ngày: ${fmt.date(c.untilDate)}|"></div>
+                <div class="bm-muted" th:if="${c.note}" th:text="${c.note}">Công tác Đà Nẵng</div>
+            </div>
+        </li>
+    </ol>
+    <p class="bm-empty" th:if="${#lists.isEmpty(changes)}">Chưa phát sinh lịch sử biến động nhân khẩu cho hộ này.</p>
+</main>
+</body>
+</html>

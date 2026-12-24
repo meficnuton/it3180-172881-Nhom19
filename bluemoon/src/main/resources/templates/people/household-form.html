@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="${mode == 'create'} ? 'Thêm hộ gia đình - BlueMoon' : 'Sửa hộ gia đình - BlueMoon'"></title>
+    <link rel="stylesheet" th:href="@{/style.css}"/>
+    <link rel="stylesheet" th:href="@{/module.css}"/>
+</head>
+<body>
+<div th:replace="~{people/navbar :: bar}"></div>
+<main class="bm-page bm-narrow">
+    <h1 th:text="${mode == 'create'} ? 'Thêm hộ gia đình' : 'Sửa hồ sơ hộ gia đình'"></h1>
+
+    <form method="post" class="bm-form"
+          th:action="${mode == 'create'} ? @{/households} : @{'/households/' + ${household.id}}"
+          th:object="${household}">
+        <p class="bm-alert error" th:if="${errors != null}">Vui lòng sửa các trường được đánh dấu bên dưới.</p>
+
+        <label>Mã hộ gia đình <span class="req">*</span>
+            <input type="text" name="code" maxlength="45" required
+                   th:value="${household.code} ?: ${suggestedCode}" placeholder="HK-A1205"/>
+            <small class="err" th:if="${errors != null and errors['code'] != null}" th:text="${errors['code']}"></small>
+        </label>
+
+        <label>Số căn hộ <span class="req">*</span>
+            <input type="text" name="apartment" maxlength="45" required th:value="${household.apartment}"
+                   placeholder="P1205"/>
+            <small class="err" th:if="${errors != null and errors['apartment'] != null}" th:text="${errors['apartment']}"></small>
+        </label>
+
+        <label>Họ tên chủ hộ <span class="req">*</span>
+            <input type="text" name="ownerName" maxlength="120" required th:value="${household.ownerName}"/>
+            <small class="err" th:if="${errors != null and errors['ownerName'] != null}" th:text="${errors['ownerName']}"></small>
+        </label>
+
+        <label>Diện tích thông thủy (m²) <span class="req">*</span>
+            <input type="text" name="areaSqm" inputmode="decimal" required
+                   th:value="${household.areaSqm}" placeholder="75.50"/>
+            <small class="hint">Số thực dương, tối đa 2 chữ số thập phân. Dùng dấu chấm hoặc dấu phẩy.</small>
+            <small class="err" th:if="${errors != null and errors['areaSqm'] != null}" th:text="${errors['areaSqm']}"></small>
+        </label>
+
+        <label>Tầng
+            <input type="number" name="floorNo" min="1" max="30" th:value="${household.floorNo}"/>
+            <small class="hint">Tầng 1 là kiot, tầng 2-5 là tầng đế, tầng 6-30 là căn hộ ở.</small>
+            <small class="err" th:if="${errors != null and errors['floorNo'] != null}" th:text="${errors['floorNo']}"></small>
+        </label>
+
+        <label>Tổ dân phố <span class="req">*</span>
+            <input type="text" name="area" list="area-list" maxlength="80" required th:value="${household.area}"/>
+            <datalist id="area-list">
+                <option th:each="a : ${areas}" th:value="${a}"></option>
+            </datalist>
+            <small class="err" th:if="${errors != null and errors['area'] != null}" th:text="${errors['area']}"></small>
+        </label>
+
+        <label>Số điện thoại liên hệ
+            <input type="text" name="phone" maxlength="20" inputmode="numeric" th:value="${household.phone}"
+                   placeholder="0987654321"/>
+            <small class="err" th:if="${errors != null and errors['phone'] != null}" th:text="${errors['phone']}"></small>
+        </label>
+
+        <div class="bm-form-actions">
+            <button type="submit" class="bm-btn">Lưu</button>
+            <a class="bm-btn bm-btn-quiet"
+               th:href="${mode == 'create'} ? @{/households} : @{'/households/' + ${household.id}}">Hủy</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

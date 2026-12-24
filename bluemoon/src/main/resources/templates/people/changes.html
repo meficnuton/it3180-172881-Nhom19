@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Biến động cư trú - BlueMoon</title>
+    <link rel="stylesheet" th:href="@{/style.css}"/>
+    <link rel="stylesheet" th:href="@{/module.css}"/>
+</head>
+<body>
+<div th:replace="~{people/navbar :: bar}"></div>
+<main class="bm-page">
+    <h1>Lịch sử biến động cư trú</h1>
+    <form class="bm-filter" method="get" th:action="@{/changes}">
+        <input type="search" name="q" th:value="${q}" placeholder="Họ tên nhân khẩu, số căn hộ, mã hộ"/>
+        <select name="type">
+            <option value="">Mọi loại biến động</option>
+            <option th:each="t : ${types}" th:value="${t}" th:text="${t}" th:selected="${t == type}">Tạm vắng</option>
+        </select>
+        <button type="submit" class="bm-btn">Lọc</button>
+    </form>
+
+    <ol class="bm-timeline" th:if="${!#lists.isEmpty(rows)}">
+        <li th:each="c : ${rows}">
+            <div class="bm-timeline-dot"></div>
+            <div class="bm-timeline-body">
+                <div class="bm-timeline-head">
+                    <span class="bm-badge" th:text="${c.changeType}">Khai báo tạm vắng</span>
+                    <span class="bm-muted" th:text="${fmt.date(c.changedOn)}">01/11/2026</span>
+                </div>
+                <div>
+                    <a th:href="@{'/households/' + ${c.householdId}}" th:text="${c.residentName}">Phạm Minh Khoa</a>
+                    <span class="bm-muted" th:if="${c.identityNo}" th:text="' (' + ${c.identityNo} + ')'"></span>
+                    <span class="bm-muted"
+                          th:text="' – ' + ${c.apartment} + ' (' + ${c.householdCode} + ')'"> – P1205 (HK-A1205)</span>
+                </div>
+                <div th:if="${c.untilDate!=null}" th:text="|Đến ngày: ${fmt.date(c.untilDate)}|"></div>
+                <div class="bm-muted" th:if="${c.note}" th:text="${c.note}">Công tác Đà Nẵng</div>
+            </div>
+        </li>
+    </ol>
+    <p class="bm-empty" th:if="${#lists.isEmpty(rows)}">Chưa phát sinh lịch sử biến động nhân khẩu.</p>
+</main>
+</body>
+</html>
