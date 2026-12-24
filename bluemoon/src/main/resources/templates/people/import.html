@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Nhập dữ liệu hộ và nhân khẩu từ Excel - BlueMoon</title>
+    <link rel="stylesheet" th:href="@{/style.css}"/>
+    <link rel="stylesheet" th:href="@{/module.css}"/>
+</head>
+<body>
+<div th:replace="~{people/navbar :: bar}"></div>
+<main class="bm-page bm-narrow">
+    <h1>Nhập dữ liệu hộ và nhân khẩu từ Excel</h1>
+
+    <p class="bm-alert ok" th:if="${ok}" th:text="${ok}"></p>
+    <p class="bm-alert error" th:if="${error}" th:text="${error}"></p>
+
+    <div class="bm-card">
+        <p>
+            Tệp <strong>.xlsx</strong> cần có đúng hai sheet:
+        </p>
+        <ul>
+            <li><strong>Ho</strong>: Mã hộ, Số căn hộ, Tầng, Diện tích (m2), Chủ hộ, SĐT, Tổ dân phố, Ngày vào ở</li>
+            <li><strong>Nhan khau</strong>: Mã hộ, Họ tên, Ngày sinh, Giới tính, CCCD, Quan hệ, Trạng thái, Loại cư trú, SĐT</li>
+        </ul>
+        <p class="bm-muted">Ngày ghi dạng dd/MM/yyyy. Dòng lỗi bị bỏ qua, các dòng hợp lệ vẫn được lưu.</p>
+        <p><a class="bm-btn bm-btn-quiet" th:href="@{/households/import/template}">Tải file mẫu .xlsx</a></p>
+    </div>
+
+    <form method="post" th:action="@{/households/import}" enctype="multipart/form-data" class="bm-form">
+        <label>Tệp Excel (.xlsx) <span class="req">*</span>
+            <input type="file" name="file" accept=".xlsx" required/>
+        </label>
+        <div class="bm-form-actions">
+            <button type="submit" class="bm-btn">Kiểm tra &amp; Nhập dữ liệu</button>
+            <a class="bm-btn bm-btn-quiet" th:href="@{/households}">Về danh sách hộ</a>
+        </div>
+    </form>
+
+    <section th:if="${result != null}" class="bm-card">
+        <h2>Kết quả nhập tệp <span th:text="${fileName}"></span></h2>
+        <p class="bm-alert error" th:if="${result.fatal}" th:text="${result.fatal}"></p>
+
+        <div th:unless="${result.fatal}">
+            <table class="bm-table">
+                <thead>
+                <tr><th>Sheet</th><th class="num">Số dòng đã đọc</th><th class="num">Số dòng đã lưu</th></tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>Hộ gia đình</td>
+                    <td class="num" th:text="${result.householdRead}"></td>
+                    <td class="num" th:text="${result.householdSaved}"></td>
+                </tr>
+                <tr>
+                    <td>Nhân khẩu</td>
+                    <td class="num" th:text="${result.residentRead}"></td>
+                    <td class="num" th:text="${result.residentSaved}"></td>
+                </tr>
+                </tbody>
+            </table>
+
+            <h3 th:if="${result.errorCount() > 0}"
+                th:text="'Danh sách dòng lỗi (' + ${result.errorCount()} + ')'"></h3>
+            <table class="bm-table" th:if="${result.errorCount() > 0}">
+                <thead>
+                <tr><th>Sheet</th><th class="num">Dòng Excel</th><th>Cột</th><th>Nguyên nhân</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="e : ${result.errors}">
+                    <td th:text="${e.sheet}"></td>
+                    <td class="num" th:text="${e.row}"></td>
+                    <td th:text="${e.column}"></td>
+                    <td th:text="${e.message}"></td>
+                </tr>
+                </tbody>
+            </table>
+            <p class="bm-alert ok" th:if="${result.errorCount() == 0}">Toàn bộ dòng trong tệp đều hợp lệ và đã được lưu.</p>
+        </div>
+    </section>
+</main>
+</body>
+</html>

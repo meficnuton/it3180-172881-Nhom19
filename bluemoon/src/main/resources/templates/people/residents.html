@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Tra cứu hộ gia đình và nhân khẩu - BlueMoon</title>
+    <link rel="stylesheet" th:href="@{/style.css}"/>
+    <link rel="stylesheet" th:href="@{/module.css}"/>
+</head>
+<body>
+<div th:replace="~{people/navbar :: bar}"></div>
+<main class="bm-page">
+    <h1>Tra cứu hộ gia đình và nhân khẩu</h1>
+    <p class="bm-hint" th:if="${me.leader}">
+        Kết quả tự động giới hạn trong <strong th:text="${me.area}">Tổ 1</strong> theo phân công.
+    </p>
+
+    <form class="bm-filter" method="get" th:action="@{/residents}">
+        <input type="search" name="q" th:value="${q}" maxlength="100"
+               placeholder="Họ tên, CCCD, SĐT, số căn hộ hoặc mã hộ"/>
+        <select name="status">
+            <option value="">Mọi trạng thái cư trú</option>
+            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == status}">Đang ở</option>
+        </select>
+        <button type="submit" class="bm-btn">Tìm kiếm</button>
+    </form>
+
+    <table class="bm-table" th:if="${!#lists.isEmpty(rows)}">
+        <thead>
+        <tr>
+            <th>Căn hộ (Mã hộ)</th>
+            <th>Họ và tên</th>
+            <th>Ngày sinh</th>
+            <th>Giới tính</th>
+            <th>CCCD</th>
+            <th>SĐT</th>
+            <th>Trạng thái cư trú</th>
+            <th>Tổ</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="r : ${rows}">
+            <td>
+                <a th:href="@{'/households/' + ${r.householdId}}"
+                   th:text="${r.apartment} + ' (' + ${r.householdCode} + ')'">P1205 (HK-A1205)</a>
+            </td>
+            <td th:text="${r.fullName}">Nguyễn Thị Kim Thoa</td>
+            <td th:text="${fmt.date(r.birthDate)}">20/08/1992</td>
+            <td th:text="${r.gender} ?: ''">Nữ</td>
+            <td th:text="${r.identityNo} ?: ''">001192012345</td>
+            <td th:text="${r.phone} ?: ''">0903112233</td>
+            <td>
+                <span class="bm-badge" th:classappend="${r.status == 'Đang ở'} ? 'ok' : (${r.status == 'Tạm vắng'} ? 'warn' : 'off')"
+                      th:text="${r.status}">Đang ở</span>
+            </td>
+            <td th:text="${r.area}">Tổ 2</td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="bm-empty" th:if="${searched and #lists.isEmpty(rows)}">
+        Không tìm thấy hộ gia đình / nhân khẩu nào thỏa mãn tiêu chí tìm kiếm.
+    </p>
+    <p class="bm-muted" th:if="${!#lists.isEmpty(rows)}" th:text="'Tìm thấy ' + ${#lists.size(rows)} + ' nhân khẩu'"></p>
+</main>
+</body>
+</html>
